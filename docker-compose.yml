@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # Container do Proxy Reverso com Nginx
+  webproxy:
+    image: 'lucasjaiel/nginx-proxy-wp'  # IMPORTANTE: Substitua pelo nome da sua imagem no Docker Hub
+    container_name: webproxy
+    ports:
+      - "8080:8080"
+    networks:
+      - wordpress_net
+    depends_on:
+      - webserver
+
+  # Container do Servidor Web com WordPress
+  webserver:
+    image: wordpress:latest
+    container_name: webserver
+    environment:
+      WORDPRESS_DB_HOST: database
+      WORDPRESS_DB_USER: wordpressuser
+      WORDPRESS_DB_PASSWORD: wordpresspassword
+      WORDPRESS_DB_NAME: wordpressdb
+    volumes:
+      - app:/var/www/html
+    networks:
+      - wordpress_net
+    depends_on:
+      - database
+
+  # Container do Banco de Dados com MySQL
+  database:
+    image: mysql:latest
+    container_name: database
+    environment:
+      MYSQL_DATABASE: wordpressdb
+      MYSQL_USER: wordpressuser
+      MYSQL_PASSWORD: wordpresspassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - my:/var/lib/mysql
+    networks:
+      - wordpress_net
+
+# Definição dos volumes persistentes
+volumes:
+  app: {}
+  my: {}
+
+# Definição da rede customizada
+networks:
+  wordpress_net:
+    name: wordpress
